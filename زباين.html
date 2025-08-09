@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RNOBOX — لوحة المدير</title>
+  <meta name="description" content="لوحة تحكم RNOBOX لإدارة المنتجات والطلبات." />
+  <style>
+    :root{
+      --bg:#0f0f13; --card:#171720; --muted:#262636; --text:#f6f6fb; --sub:#b9b9c7;
+      --brand:#ff3b7f; --brand2:#7c5cff; --ok:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+      --radius:18px; --shadow:0 12px 30px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(900px 600px at 80% -10%, rgba(124,92,255,.15), transparent),
+                      radial-gradient(800px 540px at -10% 20%, rgba(255,59,127,.12), transparent), var(--bg);
+         color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic","Cairo",Tahoma,sans-serif;line-height:1.7}
+    header{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);
+           background:linear-gradient(180deg,rgba(15,15,19,.85),rgba(15,15,19,.6));
+           border-bottom:1px solid rgba(255,255,255,.06)}
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+          display:grid;place-items:center;box-shadow:var(--shadow)}
+    .tabs{display:flex;gap:10px}
+    .tab{padding:10px 12px;border-radius:100px;border:1px solid rgba(255,255,255,.12);
+         background:transparent;color:var(--text);cursor:pointer}
+    .tab.active,.tab:hover{background:linear-gradient(135deg,rgba(255,59,127,.18),rgba(124,92,255,.18));border-color:transparent}
+    .ticker{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,rgba(255,59,127,.15),rgba(124,92,255,.15));color:#fff;font-weight:800}
+    .ticker-track{display:inline-block;padding:10px 0;animation:ticker 18s linear infinite}
+    @keyframes ticker{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+    .grid{display:grid;gap:14px}
+    .two{grid-template-columns:1.1fr .9fr}
+    @media (max-width:1000px){.two{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+          border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px}
+    .row{display:flex;gap:10px;align-items:center}
+    .between{justify-content:space-between}
+    label{font-size:13px;color:var(--sub)}
+    input,select,textarea{width:100%;background:#121219;color:var(--text);border:1px solid rgba(255,255,255,.1);
+      border-radius:12px;padding:12px;outline:none} 
+    input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+         border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(255,59,127,.18),rgba(124,92,255,.18));
+         color:#fff;font-weight:800;cursor:pointer}
+    .btn.secondary{background:#14141c}
+    .btn.ok{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.35)}
+    .btn.danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35)}
+    .tag{display:inline-block;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:12px}
+    .muted{color:var(--sub)}
+    .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    @media (max-width:900px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .kpi .num{font-weight:900;font-size:26px}
+    .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .prod img{width:100%;height:160px;object-fit:cover;border-radius:12px}
+    .hr{height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14),rgba(255,255,255,0));margin:10px 0}
+    .empty{padding:16px;text-align:center;color:var(--sub)}
+    .badge{background:var(--danger);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:900}
+    .floating-wa{position:fixed;left:16px;bottom:16px;z-index:60}
+    .wa-btn{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#25D366;color:#0b2b14;
+           font-weight:900;border-radius:999px;box-shadow:var(--shadow)}
+    .footer{margin:30px 0;color:var(--sub);text-align:center}
+    .pin{max-width:420px;margin:30px auto}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="ticker">
+      <div class="ticker-track">🎛️ لوحة تحكم RNOBOX — أضف المنتجات والعروض، راقب الطلبات المباشرة من المتجر — تواصل واتساب 0791947880 — دفع: زين كاش 0772940302 | كليك MAHER2112 — 🎛️ لوحة تحكم RNOBOX —</div>
+    </div>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-label="RNOBOX">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M12 2l3.5 6.5L22 9l-5 4.9L18.5 21 12 17.8 5.5 21 7 13.9 2 9l6.5-.5L12 2z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:18px">RNOBOX</div>
+          <div class="tag">لوحة المدير</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <a class="tab" href="rnobox-shop.html" target="_blank">فتح واجهة الزبائن</a>
+        <span class="tab">الطلبات الجديدة <span id="ordersBadge" class="badge" style="display:none">0</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <section id="pinGate" class="pin card">
+      <h3>حماية بسيطة برمز PIN</h3>
+      <p class="muted">أدخل الرمز للدخول للوحة (<b>يمكنك تغييره أدناه</b>).</p>
+      <div class="row">
+        <input id="pinInput" placeholder="أدخل PIN مثلاً RNOBOX2025"/>
+        <button class="btn" onclick="enterPin()">دخول</button>
+      </div>
+      <div class="hr"></div>
+      <label>تعيين/تغيير رمز الدخول</label>
+      <div class="row">
+        <input id="pinSet" placeholder="رمز جديد"/>
+        <button class="btn secondary" onclick="setPin()">حفظ الرمز</button>
+      </div>
+      <p class="muted">* هذه حماية خفيفة داخل المتصفح فقط. للحماية الحقيقية نحتاج خادم وقاعدة بيانات.</p>
+    </section>
+
+    <section id="panel" style="display:none">
+      <div class="kpi">
+        <div class="card"><div>إجمالي المنتجات</div><div class="num" id="k_products">0</div></div>
+        <div class="card"><div>طلبات اليوم</div><div class="num" id="k_today">0</div></div>
+        <div class="card"><div>طلبات غير مقروءة</div><div class="num" id="k_unseen">0</div></div>
+        <div class="card"><div>قيمة المبيعات (تجريبي)</div><div class="num" id="k_sales">0 د.أ</div></div>
+      </div>
+
+      <div class="grid two" style="margin-top:14px">
+        <div class="card">
+          <div class="row between">
+            <h3>المنتجات</h3>
+            <button class="btn" onclick="clearProducts()">حذف الكل</button>
+          </div>
+          <div class="list" id="productsList"></div>
+          <div class="empty" id="noProducts" style="display:none">لا توجد منتجات بعد. أضف من النموذج.</div>
+        </div>
+
+        <div class="card">
+          <h3>إضافة / تعديل منتج</h3>
+          <label>العنوان</label>
+          <input id="f_title" placeholder="مثال: بوكس تخرج فاخر">
+          <div class="row">
+            <div style="flex:1">
+              <label>السعر (د.أ)</label>
+              <input id="f_price" type="number" step="0.01" placeholder="25">
+            </div>
+            <div style="flex:1">
+              <label>القسم</label>
+              <select id="f_cat">
+                <option>تخرج</option><option>ولادة</option><option>زفاف</option><option>عيد</option><option>عام</option>
+              </select>
+            </div>
+          </div>
+          <label>صورة المنتج</label>
+<input id="f_image_file" type="file" accept="image/*" onchange="handleImageUpload()">
+<input id="f_image" type="hidden">
+          <label>وصف قصير</label>
+          <textarea id="f_desc" rows="3" placeholder="تفاصيل مختصرة عن المنتج"></textarea>
+          <div class="row">
+            <div style="flex:1">
+              <label>خصم %</label>
+              <input id="f_discount" type="number" min="0" max="90" step="1" value="0">
+            </div>
+            <div style="flex:1">
+              <label>تمييز</label>
+              <select id="f_feat"><option value="no">لا</option><option value="yes">نعم</option></select>
+            </div>
+          </div>
+          <div class="row between" style="margin-top:10px">
+            <div class="row" style="gap:8px">
+              <button class="btn ok" onclick="saveProduct()">حفظ المنتج</button>
+              <button class="btn danger" onclick="resetForm()">إلغاء</button>
+            </div>
+            <span class="muted" id="editHint"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="row between">
+          <h3>الطلبات</h3>
+          <div class="row" style="gap:8px">
+            <button class="btn secondary" onclick="markAllSeen()">تعيين الكل كمقروء</button>
+            <button class="btn danger" onclick="clearOrders()">حذف جميع الطلبات</button>
+          </div>
+        </div>
+        <div id="ordersList" class="list"></div>
+        <div class="empty" id="noOrders" style="display:none">لا توجد طلبات حتى الآن.</div>
+      </div>
+    </section>
+  </main>
+
+  <a class="floating-wa" href="https://wa.me/962791947880" target="_blank" rel="noopener">
+    <div class="wa-btn">💬 واتساب: 0791947880</div>
+  </a>
+
+  <footer class="footer">© <span id="year"></span> RNOBOX — لوحة المدير. دفع: <b>زين كاش 0772940302</b> — <b>كليك MAHER2112</b></footer>
+
+  <script>
+    const LS = {
+      products: 'rnobox_products_v1',
+      orders: 'rnobox_orders_v1',
+      seenCount: 'rnobox_seen_orders_count_v1',
+      pin: 'rnobox_admin_pin_v1'
+    };
+    const fmt = new Intl.NumberFormat('ar-JO',{style:'currency',currency:'JOD'});
+    const el = (q,ctx=document)=>ctx.querySelector(q);
+    const els = (q,ctx=document)=>Array.from(ctx.querySelectorAll(q));
+    const load = (k,f)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):f}catch{return f}};
+    const save = (k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+    let state = {
+      products: load(LS.products, []),
+      orders: load(LS.orders, []),
+      editId: null
+    };
+
+    // ----- PIN Gate -----
+    function enterPin(){
+      const input = el('#pinInput').value.trim();
+      const pin = load(LS.pin,'RNOBOX2025');
+      if(input && input===pin){
+        el('#pinGate').style.display='none';
+        el('#panel').style.display='block';
+        render();
+      }else{
+        alert('رمز غير صحيح');
+      }
+    }
+    function setPin(){
+      const p = el('#pinSet').value.trim();
+      if(!p){alert('أدخل رمزاً'); return}
+      save(LS.pin, p);
+      alert('تم حفظ الرمز');
+    }
+
+    // ----- Products -----
+    
+    function handleImageUpload(){
+      const fileInput = el('#f_image_file');
+      const file = fileInput.files[0];
+      if(!file){ return; }
+      const reader = new FileReader();
+      reader.onload = function(e){
+        el('#f_image').value = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetForm(){
+      state.editId=null;
+      el('#f_title').value=''; el('#f_price').value=''; el('#f_cat').value='تخرج';
+      el('#f_image').value=''; el('#f_desc').value=''; el('#f_discount').value=0; el('#f_feat').value='no';
+      el('#editHint').textContent='';
+    }
+    function saveProduct(){
+      const prod = {
+        id: state.editId || crypto.randomUUID(),
+        title: el('#f_title').value.trim(),
+        price: parseFloat(el('#f_price').value||'0'),
+        category: el('#f_cat').value,
+        image: el('#f_image').value.trim(),
+        desc: el('#f_desc').value.trim(),
+        discount: parseInt(el('#f_discount').value||'0'),
+        featured: el('#f_feat').value==='yes'
+      };
+      if(!prod.title || !prod.price || !prod.image){ alert('العنوان + السعر + رابط الصورة مطلوبة'); return }
+      if(state.editId){
+        state.products = state.products.map(p=>p.id===prod.id?prod:p);
+      }else{
+        state.products = [prod, ...state.products];
+      }
+      save(LS.products, state.products);
+      resetForm(); render();
+      alert('تم الحفظ ✅ سيظهر المنتج فورًا في صفحة الزبائن');
+    }
+    function editProduct(id){
+      const p = state.products.find(x=>x.id===id); if(!p) return;
+      state.editId=id;
+      el('#f_title').value=p.title; el('#f_price').value=p.price; el('#f_cat').value=p.category||'عام';
+      el('#f_image').value=p.image; el('#f_desc').value=p.desc||''; el('#f_discount').value=p.discount||0; el('#f_feat').value=p.featured?'yes':'no';
+      el('#editHint').textContent='وضع تعديل المنتج';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function delProduct(id){
+      if(!confirm('حذف هذا المنتج؟')) return;
+      state.products = state.products.filter(p=>p.id!==id);
+      save(LS.products, state.products);
+      render();
+    }
+    function clearProducts(){
+      if(!confirm('حذف جميع المنتجات؟')) return;
+      state.products=[]; save(LS.products, state.products); render();
+    }
+
+    // ----- Orders -----
+    function markAllSeen(){
+      save(LS.seenCount, state.orders.length);
+      render();
+    }
+    function clearOrders(){
+      if(!confirm('حذف جميع الطلبات؟')) return;
+      state.orders=[]; save(LS.orders, state.orders); save(LS.seenCount, 0); render();
+    }
+    function setStatus(id, status){
+      state.orders = state.orders.map(o=>o.id===id?{...o,status}:o);
+      save(LS.orders, state.orders); render();
+    }
+
+    function productCard(p){
+      const price = p.discount? Math.round((p.price*(100-p.discount)))/100 : p.price;
+      return `<div class="card prod">
+        <img src="${p.image}" alt="${p.title}" onerror="this.src='';this.parentNode.innerHTML='<div class=empty>لا توجد صورة</div>'"/>
+        <div class="row between"><h3 style="margin:6px 0">${p.title}</h3> ${p.discount?`<span class="tag">-${p.discount}%</span>`:''}</div>
+        <div class="muted">${p.category||''}</div>
+        <div class="hr"></div>
+        <div class="row between">
+          <div><b>${fmt.format(price)}</b></div>
+          <div class="row" style="gap:6px">
+            <button class="btn" onclick="editProduct('${p.id}')">تعديل</button>
+            <button class="btn danger" onclick="delProduct('${p.id}')">حذف</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function orderCard(o){
+      const items = o.items.map(i=>`${i.title} × ${i.qty}`).join('، ');
+      return `<div class="card">
+        <div class="row between">
+          <div><b>طلب #${o.code}</b> — <span class="tag">${o.status}</span></div>
+          <div class="muted">${new Date(o.ts).toLocaleString('ar-EG')}</div>
+        </div>
+        <div class="hr"></div>
+        <div><b>العميل:</b> ${o.name} — <b>هاتف:</b> ${o.phone}</div>
+        <div><b>العنوان:</b> ${o.addr}</div>
+        ${o.note?`<div><b>ملاحظة:</b> ${o.note}</div>`:''}
+        <div><b>الدفع:</b> ${o.pay}</div>
+        <div><b>المنتجات:</b> ${items}</div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <button class="btn ok" onclick="setStatus('${o.id}','قيد التحضير')">قيد التحضير</button>
+          <button class="btn ok" onclick="setStatus('${o.id}','تم التسليم')">تم التسليم</button>
+          <button class="btn danger" onclick="setStatus('${o.id}','ملغي')">إلغاء</button>
+        </div>
+      </div>`;
+    }
+
+    function render(){
+      state.products = load(LS.products, []);
+      state.orders = load(LS.orders, []);
+      const seen = load(LS.seenCount, 0);
+
+      // KPIs
+      el('#k_products').textContent = state.products.length;
+      const today = new Date(); today.setHours(0,0,0,0);
+      const ordersToday = state.orders.filter(o=>new Date(o.ts)>=today).length;
+      el('#k_today').textContent = ordersToday;
+      el('#k_sales').textContent = fmt.format(state.orders.reduce((s,o)=>s+o.total,0));
+      const unseen = Math.max(0, state.orders.length - seen);
+      el('#k_unseen').textContent = unseen;
+      el('#ordersBadge').textContent = unseen;
+      el('#ordersBadge').style.display = unseen? 'inline-block':'none';
+
+      // Products
+      const plist = el('#productsList');
+      plist.innerHTML = state.products.map(productCard).join('');
+      el('#noProducts').style.display = state.products.length? 'none':'block';
+
+      // Orders
+      const olist = el('#ordersList');
+      olist.innerHTML = state.orders.slice().reverse().map(orderCard).join('');
+      el('#noOrders').style.display = state.orders.length? 'none':'block';
+    }
+
+    // Init
+    el('#year').textContent = new Date().getFullYear();
+    // If no PIN set, preset default
+    if(!localStorage.getItem(LS.pin)) save(LS.pin,'RNOBOX2025');
+  </script>
+</body>
+</html>
